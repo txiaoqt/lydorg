@@ -33,7 +33,7 @@ const money = new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP
 const dateLabel = (value: string) => value ? new Date(value).toLocaleDateString("en-PH", { month: "short", day: "numeric", year: "numeric" }) : "Pending";
 const submittableStatuses = new Set<LiquidationStatus>(["pending_activity_completion", "not_started", "draft", "needs_revision", "overdue", "rejected_red"]);
 const replacementStatuses = new Set<LiquidationStatus>(["needs_revision", "rejected_red"]);
-type ReportWithBudget = LiquidationReport & { relatedBudget?: Pick<BudgetRequest, "id" | "activityTitle" | "purposeCategory" | "releasedAmount" | "approvedAmount"> | null };
+type ReportWithBudget = LiquidationReport & { relatedBudget?: Pick<BudgetRequest, "id" | "activityTitle" | "purposeCategory" | "releasedAmount" | "approvedAmount" | "createdAt" | "publicRecordCode"> | null };
 
 export function PwaLiquidationEligibilityNotice({ data }: { data: PortalData }) {
   const { go } = usePwaNavigation();
@@ -151,7 +151,7 @@ export function PwaLiquidationDetail({ data }: { data: PortalData }) {
     <div className="pwa-stack">
       <PwaBackButton fallback={PWA_ROUTES.liquidations} label="Liquidation" />
       {report.status === "completed_liquidated" ? (
-        <LiquidationCertificateNotice organization={data.profile} report={report} budget={budget} />
+        <LiquidationCertificateNotice organization={data.profile} report={report} budget={budget} budgetRequests={data.budgetRequests} />
       ) : <PortalWorkflowStatusHelper workflow="liquidation" status={report.status} />}
       <section className="pwa-card pwa-transaction-detail">
         <div className="pwa-detail-title"><div><small>Liquidation report</small><h2>{budget?.activityTitle || "Approved budget"}</h2></div><StatusBadge status={report.status} /></div>

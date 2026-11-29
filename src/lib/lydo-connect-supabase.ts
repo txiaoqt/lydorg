@@ -1463,7 +1463,7 @@ export const loadOrganizationLiquidationReportPage = async (
     staleTime: 30_000,
     queryFn: async () => {
       let query = supabase!.from("liquidation_reports")
-        .select("id,budget_request_id,organization_id,submitted_by,status,remarks,go_signal_at,deadline_at,hard_copy_submitted_at,completed_at,revision_requested_at,revision_due_at,revision_locked,revision_locked_at,revision_unlocked_at,revision_unlocked_by,created_at,updated_at,budget_requests!inner(id,activity_title,purpose_category,released_amount,approved_amount)", { count: "exact" })
+        .select("id,budget_request_id,organization_id,submitted_by,status,remarks,go_signal_at,deadline_at,hard_copy_submitted_at,completed_at,revision_requested_at,revision_due_at,revision_locked,revision_locked_at,revision_unlocked_at,revision_unlocked_by,created_at,updated_at,budget_requests!inner(id,activity_title,purpose_category,released_amount,approved_amount,created_at)", { count: "exact" })
         .eq("organization_id", organizationId);
       if (options.statuses?.length) query = query.in("status", options.statuses);
       const search = options.search?.trim();
@@ -1476,7 +1476,7 @@ export const loadOrganizationLiquidationReportPage = async (
         .order("id", { ascending: options.sortDirection === "asc" }).range(offset, offset + pageSize - 1);
       if (error) throw toQueryError(error);
       const totalCount = count ?? 0;
-      const rows = ((data as unknown as (LiquidationReportRow & { budget_requests?: { id: string; activity_title: string | null; purpose_category: string | null; released_amount: number | string | null; approved_amount: number | string | null } | Array<{ id: string; activity_title: string | null; purpose_category: string | null; released_amount: number | string | null; approved_amount: number | string | null }> | null })[] | null) ?? [])
+      const rows = ((data as unknown as (LiquidationReportRow & { budget_requests?: { id: string; activity_title: string | null; purpose_category: string | null; released_amount: number | string | null; approved_amount: number | string | null; created_at: string } | Array<{ id: string; activity_title: string | null; purpose_category: string | null; released_amount: number | string | null; approved_amount: number | string | null; created_at: string }> | null })[] | null) ?? [])
         .map((row) => {
           const relation = Array.isArray(row.budget_requests) ? row.budget_requests[0] : row.budget_requests;
           return {
@@ -1487,6 +1487,7 @@ export const loadOrganizationLiquidationReportPage = async (
             purposeCategory: relation.purpose_category ?? "",
             releasedAmount: normalizeNumeric(relation.released_amount),
             approvedAmount: normalizeNumeric(relation.approved_amount),
+            createdAt: relation.created_at,
           } : null,
         };
         });
@@ -1538,11 +1539,11 @@ export const loadOrganizationLiquidationReportById = async (organizationId: stri
     staleTime: 30_000,
     queryFn: async () => {
       const { data, error } = await supabase!.from("liquidation_reports")
-        .select("id,budget_request_id,organization_id,submitted_by,status,remarks,go_signal_at,deadline_at,hard_copy_submitted_at,completed_at,revision_requested_at,revision_due_at,revision_locked,revision_locked_at,revision_unlocked_at,revision_unlocked_by,created_at,updated_at,budget_requests!inner(id,activity_title,purpose_category,released_amount,approved_amount)")
+        .select("id,budget_request_id,organization_id,submitted_by,status,remarks,go_signal_at,deadline_at,hard_copy_submitted_at,completed_at,revision_requested_at,revision_due_at,revision_locked,revision_locked_at,revision_unlocked_at,revision_unlocked_by,created_at,updated_at,budget_requests!inner(id,activity_title,purpose_category,released_amount,approved_amount,created_at)")
         .eq("organization_id", organizationId).eq("id", reportId).maybeSingle();
       if (error) throw toQueryError(error);
       if (!data) return null;
-      const row = data as unknown as LiquidationReportRow & { budget_requests?: { id: string; activity_title: string | null; purpose_category: string | null; released_amount: number | string | null; approved_amount: number | string | null } | Array<{ id: string; activity_title: string | null; purpose_category: string | null; released_amount: number | string | null; approved_amount: number | string | null }> | null };
+      const row = data as unknown as LiquidationReportRow & { budget_requests?: { id: string; activity_title: string | null; purpose_category: string | null; released_amount: number | string | null; approved_amount: number | string | null; created_at: string } | Array<{ id: string; activity_title: string | null; purpose_category: string | null; released_amount: number | string | null; approved_amount: number | string | null; created_at: string }> | null };
       const relation = Array.isArray(row.budget_requests) ? row.budget_requests[0] : row.budget_requests;
       return {
         ...mapLiquidationReport(row),
@@ -1552,6 +1553,7 @@ export const loadOrganizationLiquidationReportById = async (organizationId: stri
           purposeCategory: relation.purpose_category ?? "",
           releasedAmount: normalizeNumeric(relation.released_amount),
           approvedAmount: normalizeNumeric(relation.approved_amount),
+          createdAt: relation.created_at,
         } : null,
       };
     },

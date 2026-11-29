@@ -1,14 +1,15 @@
-import { getRepresentativeDisplayName } from "./lydo-connect-data";
+import { buildPublicRecordCode, getRepresentativeDisplayName } from "./lydo-connect-data";
 import type { BudgetRequest, LiquidationReport, OrganizationProfile } from "./lydo-connect-data";
 
 export type LiquidationCertificateBudget = Pick<BudgetRequest,
-  "id" | "activityTitle" | "approvedAmount" | "releasedAmount"
+  "id" | "activityTitle" | "approvedAmount" | "releasedAmount" | "createdAt"
 > & Partial<Pick<BudgetRequest, "organizationId" | "publicRecordCode">>;
 
 export type LiquidationCertificateInput = {
   organization: OrganizationProfile | null | undefined;
   report: Pick<LiquidationReport, "id" | "organizationId" | "budgetRequestId" | "status" | "completedAt">;
   budget: LiquidationCertificateBudget | null | undefined;
+  budgetRequests: BudgetRequest[];
 };
 
 export type LiquidationCertificate = {
@@ -42,7 +43,7 @@ const slug = (value: string, maxLength: number) => value.normalize("NFKD")
 
 /** Use only the current organization's loaded report and its matching budget. No financial values are inferred. */
 export function buildLiquidationCertificate(input: LiquidationCertificateInput): CertificateResult {
-  const { organization, report, budget } = input;
+  const { organization, report, budget, budgetRequests } = input;
   const unavailable = (reason: string): CertificateResult => ({ available: false, reason });
   if (report.status !== "completed_liquidated") {
     return unavailable("The certificate becomes available after PCYDO marks this report as Liquidated.");
@@ -53,6 +54,10 @@ export function buildLiquidationCertificate(input: LiquidationCertificateInput):
   // The scoped report loaders also return a parent budget projection without organizationId.
   if (!budget || budget.id !== report.budgetRequestId ||
       (budget.organizationId !== undefined && budget.organizationId !== organization.id)) {
+    return unavailable("The linked budget details are unavailable. Reopen this report and try again.");
+  }
+  const referenceBudget = budgetRequests.find((request) => request.id === budget.id) ?? budget;
+  if (referenceBudget.organizationId !== undefined && referenceBudget.organizationId !== organization.id) {
     return unavailable("The linked budget details are unavailable. Reopen this report and try again.");
   }
   const organizationName = cleanText(organization.organizationName);
@@ -75,7 +80,7 @@ export function buildLiquidationCertificate(input: LiquidationCertificateInput):
       organizationName,
       representativeName,
       activityTitle,
-      budgetReference: cleanText(budget.publicRecordCode) || cleanText(budget.id),
+      budgetReference: cleanText(buildPublicRecordCode("BR", referenceBudget, budgetRequests)),
       certificateReference: `BLC-${cleanText(report.id)}`,
       approvedAmount: budget.approvedAmount,
       releasedAmount: budget.releasedAmount,

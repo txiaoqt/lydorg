@@ -980,7 +980,7 @@ const UserPortalLiquidationWorkspaceViewContent: React.FC<UserPortalLiquidationW
                         </div>
                       )}
                       {selectedReport.status === "completed_liquidated" ? (
-                        <LiquidationCertificateNotice organization={organizationProfile} report={selectedReport} budget={selectedBudget} />
+                        <LiquidationCertificateNotice organization={organizationProfile} report={selectedReport} budget={selectedBudget} budgetRequests={budgetRequests} />
                       ) : <PortalWorkflowStatusHelper workflow="liquidation" status={selectedReport.status} />}
                       {/* 1. Key Summary: Financial Overview */}
                       <div className="rounded-xl border border-border/60 bg-card p-3.5 sm:p-4 shadow-2xs space-y-2">
@@ -1416,7 +1416,7 @@ const UserPortalLiquidationWorkspaceViewContent: React.FC<UserPortalLiquidationW
                         </div>
                       )}
                       {selectedReport.status === "completed_liquidated" ? (
-                        <LiquidationCertificateNotice organization={organizationProfile} report={selectedReport} budget={selectedBudget} />
+                        <LiquidationCertificateNotice organization={organizationProfile} report={selectedReport} budget={selectedBudget} budgetRequests={budgetRequests} />
                       ) : <PortalWorkflowStatusHelper workflow="liquidation" status={selectedReport.status} />}
                       {/* 1. Key Summary: Financial Overview */}
                       <div className="rounded-xl border border-border/70 bg-card/80 p-3.5 sm:p-4 shadow-2xs space-y-2">

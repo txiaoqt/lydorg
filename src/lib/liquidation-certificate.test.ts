@@ -38,12 +38,13 @@ describe("budget liquidation certificate metadata", () => {
     expect(buildLiquidationCertificate({ ...input, budget: null }).available).toBe(false);
   });
 
-  it("accepts the scoped parent projection and uses its real ID when no display reference is recorded", () => {
+  it("accepts the scoped parent projection and uses the same BR display reference as the budget UI", () => {
     const input = certificateInput();
     delete input.budget!.organizationId;
     delete input.budget!.publicRecordCode;
+    delete input.budgetRequests[0].publicRecordCode;
     const result = buildLiquidationCertificate(input);
-    expect(result.available && result.certificate.budgetReference).toBe("example-budget-1");
+    expect(result.available && result.certificate.budgetReference).toBe("BR-2026-10-17");
   });
 
   it.each(["", "not-a-date"])("does not substitute today's date for an invalid completion date (%s)", completedAt => {
