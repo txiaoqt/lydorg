@@ -342,6 +342,7 @@ type BudgetRequestFileRow = {
 
 type LiquidationReportRow = {
   id: string;
+  certificate_reference?: string | null;
   budget_request_id: string;
   organization_id: string;
   submitted_by: string;
@@ -961,6 +962,7 @@ const mapBudgetRequestFile = (row: BudgetRequestFileRow): BudgetRequestFile => (
 
 const mapLiquidationReport = (row: LiquidationReportRow): LiquidationReport => ({
   id: row.id,
+  certificateReference: row.certificate_reference ?? null,
   budgetRequestId: row.budget_request_id,
   organizationId: row.organization_id,
   submittedBy: row.submitted_by,
@@ -1279,7 +1281,7 @@ const fetchBudgetRequestFiles = async (budgetRequestIds: string[]) => {
 const fetchLiquidationReports = async (organizationId: string, limit = 100) => {
   const { data, error } = await supabase!
     .from("liquidation_reports")
-    .select("id,budget_request_id,organization_id,submitted_by,status,remarks,go_signal_at,deadline_at,hard_copy_submitted_at,completed_at,revision_requested_at,revision_due_at,revision_locked,revision_locked_at,revision_unlocked_at,revision_unlocked_by,created_at,updated_at")
+    .select("id,certificate_reference,budget_request_id,organization_id,submitted_by,status,remarks,go_signal_at,deadline_at,hard_copy_submitted_at,completed_at,revision_requested_at,revision_due_at,revision_locked,revision_locked_at,revision_unlocked_at,revision_unlocked_by,created_at,updated_at")
     .eq("organization_id", organizationId)
     .order("created_at", { ascending: false })
     .limit(limit);
@@ -1463,7 +1465,7 @@ export const loadOrganizationLiquidationReportPage = async (
     staleTime: 30_000,
     queryFn: async () => {
       let query = supabase!.from("liquidation_reports")
-        .select("id,budget_request_id,organization_id,submitted_by,status,remarks,go_signal_at,deadline_at,hard_copy_submitted_at,completed_at,revision_requested_at,revision_due_at,revision_locked,revision_locked_at,revision_unlocked_at,revision_unlocked_by,created_at,updated_at,budget_requests!inner(id,activity_title,purpose_category,released_amount,approved_amount,created_at)", { count: "exact" })
+        .select("id,certificate_reference,budget_request_id,organization_id,submitted_by,status,remarks,go_signal_at,deadline_at,hard_copy_submitted_at,completed_at,revision_requested_at,revision_due_at,revision_locked,revision_locked_at,revision_unlocked_at,revision_unlocked_by,created_at,updated_at,budget_requests!inner(id,activity_title,purpose_category,released_amount,approved_amount,created_at)", { count: "exact" })
         .eq("organization_id", organizationId);
       if (options.statuses?.length) query = query.in("status", options.statuses);
       const search = options.search?.trim();
@@ -1539,7 +1541,7 @@ export const loadOrganizationLiquidationReportById = async (organizationId: stri
     staleTime: 30_000,
     queryFn: async () => {
       const { data, error } = await supabase!.from("liquidation_reports")
-        .select("id,budget_request_id,organization_id,submitted_by,status,remarks,go_signal_at,deadline_at,hard_copy_submitted_at,completed_at,revision_requested_at,revision_due_at,revision_locked,revision_locked_at,revision_unlocked_at,revision_unlocked_by,created_at,updated_at,budget_requests!inner(id,activity_title,purpose_category,released_amount,approved_amount,created_at)")
+        .select("id,certificate_reference,budget_request_id,organization_id,submitted_by,status,remarks,go_signal_at,deadline_at,hard_copy_submitted_at,completed_at,revision_requested_at,revision_due_at,revision_locked,revision_locked_at,revision_unlocked_at,revision_unlocked_by,created_at,updated_at,budget_requests!inner(id,activity_title,purpose_category,released_amount,approved_amount,created_at)")
         .eq("organization_id", organizationId).eq("id", reportId).maybeSingle();
       if (error) throw toQueryError(error);
       if (!data) return null;

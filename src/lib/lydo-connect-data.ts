@@ -1433,6 +1433,7 @@ export type LiquidationReportFile = {
 
 export type LiquidationReport = {
   id: string;
+  certificateReference?: string | null;
   budgetRequestId: string;
   organizationId: string;
   submittedBy: string;

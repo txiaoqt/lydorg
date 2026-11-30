@@ -5,7 +5,7 @@ import { buildLiquidationCertificate, type LiquidationCertificateInput } from "@
 export function LiquidationCertificateNotice(input: LiquidationCertificateInput) {
   const result = buildLiquidationCertificate(input);
   const certificate = result.available ? result.certificate : null;
-  const scope = JSON.stringify(certificate);
+  const scope = JSON.stringify({ reportId: input.report.id, certificate });
   const currentScope = useRef(scope);
   currentScope.current = scope;
   const mounted = useRef(true);

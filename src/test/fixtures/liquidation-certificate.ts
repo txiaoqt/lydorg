@@ -16,7 +16,7 @@ export function certificateInput(): LiquidationCertificateInput {
     } as OrganizationProfile,
     report: {
       id: "example-liquidation-1", organizationId: "example-org-1", budgetRequestId: "example-budget-1",
-      status: "completed_liquidated", completedAt: "2026-10-17T17:30:00Z",
+      certificateReference: "BLC-0001", status: "completed_liquidated", completedAt: "2026-10-17T17:30:00Z",
     },
     budget,
     budgetRequests: [budget],

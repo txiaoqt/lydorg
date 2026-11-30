@@ -7,7 +7,7 @@ export type LiquidationCertificateBudget = Pick<BudgetRequest,
 
 export type LiquidationCertificateInput = {
   organization: OrganizationProfile | null | undefined;
-  report: Pick<LiquidationReport, "id" | "organizationId" | "budgetRequestId" | "status" | "completedAt">;
+  report: Pick<LiquidationReport, "id" | "organizationId" | "budgetRequestId" | "status" | "completedAt" | "certificateReference">;
   budget: LiquidationCertificateBudget | null | undefined;
   budgetRequests: BudgetRequest[];
 };
@@ -69,6 +69,10 @@ export function buildLiquidationCertificate(input: LiquidationCertificateInput):
   if (!report.completedAt || !Number.isFinite(new Date(report.completedAt).getTime())) {
     return unavailable("The report's completion date is missing. Please contact PCYDO for your certificate.");
   }
+  const certificateReference = cleanText(report.certificateReference);
+  if (!/^BLC-\d+$/.test(certificateReference)) {
+    return unavailable("The certificate number is missing. Please contact PCYDO for your certificate.");
+  }
   if (!Number.isFinite(budget.approvedAmount) || budget.approvedAmount <= 0 ||
       !Number.isFinite(budget.releasedAmount) || budget.releasedAmount <= 0 ||
       budget.releasedAmount > budget.approvedAmount) {
@@ -81,7 +85,7 @@ export function buildLiquidationCertificate(input: LiquidationCertificateInput):
       representativeName,
       activityTitle,
       budgetReference: cleanText(buildPublicRecordCode("BR", referenceBudget, budgetRequests)),
-      certificateReference: `BLC-${cleanText(report.id)}`,
+      certificateReference,
       approvedAmount: budget.approvedAmount,
       releasedAmount: budget.releasedAmount,
       completedAt: report.completedAt,

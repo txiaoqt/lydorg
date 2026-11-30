@@ -11,13 +11,21 @@ describe("budget liquidation certificate metadata", () => {
     expect(result.certificate).toEqual({
       organizationName: "Example Youth Organization", representativeName: "Andrea Dela Peña",
       activityTitle: "Youth Leadership Workshop", budgetReference: "BR-2026-EXAMPLE-001",
-      certificateReference: "BLC-example-liquidation-1", approvedAmount: 15000, releasedAmount: 12500,
+      certificateReference: "BLC-0001", approvedAmount: 15000, releasedAmount: 12500,
       completedAt: "2026-10-17T17:30:00Z",
       filename: "budget-liquidation-certificate-example-youth-organization.pdf",
     });
     expect(JSON.stringify(result)).not.toContain("private-fixture");
     expect(result.certificate).not.toHaveProperty("remainingBalance");
     expect(result.certificate).not.toHaveProperty("amountUtilized");
+  });
+
+  it("requires the database-issued BLC certificate number", () => {
+    const input = certificateInput();
+    input.report.certificateReference = "";
+    const result = buildLiquidationCertificate(input);
+    expect(result.available).toBe(false);
+    if (!result.available) expect(result.reason).toContain("certificate number is missing");
   });
 
   it.each<LiquidationStatus>([
