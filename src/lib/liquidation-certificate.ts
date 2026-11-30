@@ -85,7 +85,7 @@ export function buildLiquidationCertificate(input: LiquidationCertificateInput):
       approvedAmount: budget.approvedAmount,
       releasedAmount: budget.releasedAmount,
       completedAt: report.completedAt,
-      filename: `budget-liquidation-certificate-${slug(organizationName, 70) || "organization"}-${slug(report.id, 70)}.pdf`,
+      filename: `budget-liquidation-certificate-${slug(organizationName, 55) || "organization"}.pdf`,
     },
   };
 }

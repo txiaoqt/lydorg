@@ -13,7 +13,7 @@ describe("liquidation certificate notice", () => {
     render(<LiquidationCertificateNotice {...certificateInput()} />);
     expect(screen.getByText("Congratulations! Your budget has been successfully liquidated.")).toBeInTheDocument();
     fireEvent.click(action());
-    await waitFor(() => expect(save).toHaveBeenCalledWith("budget-liquidation-certificate-example-youth-organization-example-liquidation-1.pdf"));
+    await waitFor(() => expect(save).toHaveBeenCalledWith("budget-liquidation-certificate-example-youth-organization.pdf"));
     expect(generate).toHaveBeenCalledWith(expect.objectContaining({ organizationName: "Example Youth Organization", releasedAmount: 12500 }));
   });
 

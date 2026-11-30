@@ -13,7 +13,7 @@ describe("budget liquidation certificate metadata", () => {
       activityTitle: "Youth Leadership Workshop", budgetReference: "BR-2026-EXAMPLE-001",
       certificateReference: "BLC-example-liquidation-1", approvedAmount: 15000, releasedAmount: 12500,
       completedAt: "2026-10-17T17:30:00Z",
-      filename: "budget-liquidation-certificate-example-youth-organization-example-liquidation-1.pdf",
+      filename: "budget-liquidation-certificate-example-youth-organization.pdf",
     });
     expect(JSON.stringify(result)).not.toContain("private-fixture");
     expect(result.certificate).not.toHaveProperty("remainingBalance");

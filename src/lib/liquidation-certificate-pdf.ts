@@ -34,7 +34,7 @@ export async function generateLiquidationCertificatePdf(certificate: Liquidation
   const bodyWidth = width - left * 2;
   const completedDate = dateFormatter.format(new Date(certificate.completedAt));
   const paragraphs = [
-    `This is to certify that ${certificate.organizationName}, represented by ${certificate.representativeName}, has submitted the liquidation documents for the approved budget allocated to ${certificate.activityTitle}, under Budget Request ${certificate.budgetReference}.`,
+    `This is to certify that ${certificate.organizationName}, represented by ${certificate.representativeName}, has submitted the liquidation documents for the approved budget request “${certificate.activityTitle}” (Budget Request ID: ${certificate.budgetReference}).`,
     `Based on the liquidation documents submitted to and reviewed by the Pasig City Youth Development Office, the organization has completed the liquidation requirements for released funding of ${moneyFormatter.format(certificate.releasedAmount)} from an approved budget of ${moneyFormatter.format(certificate.approvedAmount)}. Detailed utilization and any remaining balance are recorded in the reviewed liquidation report.`,
     `PCYDO finalized the liquidation on ${completedDate}. It is hereby certified as LIQUIDATED, subject to the applicable requirements and verification procedures of the office.`,
     `This certification is issued to the organization for its records and as proof of budget liquidation on ${completedDate}, in Pasig City, Philippines.`,
