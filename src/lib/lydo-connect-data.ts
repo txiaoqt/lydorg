@@ -35,9 +35,12 @@ export type BudgetRequestStatus =
 
 export type BudgetSubmissionBlocker = {
   kind: "draft" | "ongoing_budget_request" | "pending_liquidation";
+  blockReason?: "semester_released" | "approved_for_semester" | "request_in_progress";
   budgetRequestId: string;
   activityTitle: string;
   budgetStatus: string;
+  semesterKey?: string;
+  semesterLabel?: string;
   liquidationReportId: string | null;
   liquidationStatus: string | null;
 };

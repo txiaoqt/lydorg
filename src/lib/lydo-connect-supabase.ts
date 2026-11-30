@@ -5125,9 +5125,17 @@ export const loadOrganizationBudgetSubmissionBlocker = async (
 
   return {
     kind,
+    blockReason:
+      row.block_reason === "semester_released" ||
+      row.block_reason === "approved_for_semester" ||
+      row.block_reason === "request_in_progress"
+        ? row.block_reason
+        : undefined,
     budgetRequestId: row.budget_request_id,
     activityTitle: typeof row.activity_title === "string" ? row.activity_title : "",
     budgetStatus: row.budget_status,
+    semesterKey: typeof row.semester_key === "string" ? row.semester_key : undefined,
+    semesterLabel: typeof row.semester_label === "string" ? row.semester_label : undefined,
     liquidationReportId: typeof row.liquidation_report_id === "string" ? row.liquidation_report_id : null,
     liquidationStatus: typeof row.liquidation_status === "string" ? row.liquidation_status : null,
   };

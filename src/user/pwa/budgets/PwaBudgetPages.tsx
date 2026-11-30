@@ -113,7 +113,7 @@ export function PwaBudgetList({ data }: { data: PortalData }) {
       }
     } catch (error) {
       toast({
-        title: "Unable to check current budget requests",
+        title: "Unable to check semester availability",
         description: error instanceof Error ? error.message : "Please try again before creating a new request.",
         variant: "destructive",
       });
@@ -272,10 +272,10 @@ export function PwaBudgetForm({ data, mode }: { data: PortalData; mode: "new" | 
   if (mode === "edit" && (detailQuery.isError || filesQuery.isError)) return <section className="pwa-card"><p role="alert">Budget request could not be loaded.</p><button className="pwa-secondary-button" onClick={() => { void detailQuery.refetch(); void filesQuery.refetch(); }}>Try again</button></section>;
 
   if (mode === "new" && (submissionBlockerQuery.isLoading || submissionBlockerQuery.isFetching)) {
-    return <p role="status" className="pwa-card">Checking for an unfinished budget request or liquidation…</p>;
+    return <p role="status" className="pwa-card">Checking whether your organization can submit a request this semester…</p>;
   }
   if (mode === "new" && submissionBlockerQuery.isError) {
-    return <div className="pwa-stack"><PwaBackButton fallback={PWA_ROUTES.budgets} label="Budget Requests" /><section className="pwa-card"><p role="alert">We couldn’t check whether your organization has an unfinished budget request or liquidation. Please return to Budget Requests and try again.</p><button type="button" className="pwa-secondary-button" onClick={() => void submissionBlockerQuery.refetch()}>Try again</button></section></div>;
+    return <div className="pwa-stack"><PwaBackButton fallback={PWA_ROUTES.budgets} label="Budget Requests" /><section className="pwa-card"><p role="alert">We couldn’t check whether your organization can submit a budget request this semester. Please return to Budget Requests and try again.</p><button type="button" className="pwa-secondary-button" onClick={() => void submissionBlockerQuery.refetch()}>Try again</button></section></div>;
   }
   if (mode === "new" && submissionBlockerQuery.data) {
     const blocker = submissionBlockerQuery.data;
