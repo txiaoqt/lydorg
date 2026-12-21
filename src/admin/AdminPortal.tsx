@@ -237,6 +237,7 @@ import {
   createAdministratorInSupabase,
   updateAdministratorInSupabase,
   setAdministratorActiveInSupabase,
+  unlockAdministratorSignIn,
   deleteAdministratorInSupabase,
   resendAdminInviteInSupabase,
   updateRolePermissionsInSupabase,
@@ -12665,6 +12666,15 @@ function AdminPortalContent({ section }: { section: string }) {
                 currentAdminId={user?.id ?? null}
                 resendingInviteId={resendingInviteId}
                 canSendPasswordReset={Boolean(user?.roleCode === "super_admin")}
+                onUnlockSignIn={user?.roleCode === "super_admin" ? async (administrator) => {
+                  try {
+                    const unlocked = await unlockAdministratorSignIn(administrator.id);
+                    toast({ title: unlocked ? "Sign-in unlocked." : "No active sign-in lock." });
+                  } catch (error) {
+                    toast({ title: "Could not unlock sign-in.", variant: "destructive",
+                      description: error instanceof Error ? error.message : "Please try again." });
+                  }
+                } : undefined}
                 sendingPasswordResetId={sendingPasswordResetId}
                 onEdit={(administrator) => startEditingAdministrator(administrator)}
                 onToggleActive={(administrator) => setPendingToggleActiveAdministrator(administrator)}

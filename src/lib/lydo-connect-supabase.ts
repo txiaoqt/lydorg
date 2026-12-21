@@ -6128,6 +6128,17 @@ export const updateAdministratorInSupabase = async (params: {
   return mapAdministrator(updatedRow as AdministratorRow);
 };
 
+export const unlockAdministratorSignIn = async (id: string) => {
+  const session = readAdminSession();
+  if (!supabase || !session) throw new Error("Please sign in as a Super Admin.");
+  const { data, error } = await supabase.rpc("unlock_admin_sign_in", {
+    _session_token: session.sessionToken,
+    _target: id,
+  });
+  if (error) throw new Error(error.message);
+  return data === true;
+};
+
 export const setAdministratorActiveInSupabase = async (id: string, isActive: boolean) => {
   if (!supabase) throw new Error("Supabase is not configured.");
   const adminSession = readAdminSession();

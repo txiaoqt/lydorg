@@ -214,6 +214,7 @@ describe("Group 3 — Admin Security: require_verified_admin_email & admin_passw
           onDelete={vi.fn()}
           onResendInvite={vi.fn()}
           onSendPasswordReset={onSendPasswordReset}
+          onUnlockSignIn={vi.fn()}
         />,
       );
 
@@ -227,6 +228,7 @@ describe("Group 3 — Admin Security: require_verified_admin_email & admin_passw
       });
 
       const resetItem = screen.getByText(/Send Password Reset/i);
+      expect(screen.getByText("Unlock sign-in")).toBeInTheDocument();
       fireEvent.click(resetItem);
       expect(onSendPasswordReset).toHaveBeenCalledWith(mockTargetAdminRecord);
     });
@@ -263,6 +265,7 @@ describe("Group 3 — Admin Security: require_verified_admin_email & admin_passw
       fireEvent.click(moreActionsBtn);
 
       expect(screen.queryByText(/Send Password Reset/i)).not.toBeInTheDocument();
+      expect(screen.queryByText("Unlock sign-in")).not.toBeInTheDocument();
     });
 
     it("strictly DENIES Send Password Reset capability for Regular Admin even with administrators_manage permission", () => {

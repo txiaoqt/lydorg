@@ -694,7 +694,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       if (!adminAccount) {
         const demoResult = await signInWithLocalDemoAccount();
         if (demoResult) return demoResult;
-        return { error: "Invalid admin credentials." };
+        return { error: "Invalid admin credentials. After 5 failed attempts in 15 minutes, sign-in is locked for 15 minutes. Wait or contact a Super Admin." };
       }
 
       const adminUser: SeededAdminUser = {

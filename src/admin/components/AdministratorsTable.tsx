@@ -36,6 +36,7 @@ type AdministratorsTableProps = {
   onDelete: (administrator: AdministratorRecord) => void;
   onResendInvite: (administrator: AdministratorRecord) => void;
   onSendPasswordReset?: (administrator: AdministratorRecord) => void;
+  onUnlockSignIn?: (administrator: AdministratorRecord) => void;
 };
 
 const PAGE_SIZE = 10;
@@ -102,6 +103,7 @@ export const AdministratorsTable = ({
   onDelete,
   onResendInvite,
   onSendPasswordReset,
+  onUnlockSignIn,
 }: AdministratorsTableProps) => {
   const [page, setPage] = useState(0);
 
@@ -345,6 +347,12 @@ export const AdministratorsTable = ({
                       >
                         <Link2 className="h-4 w-4 shrink-0 text-public-text-secondary" strokeWidth={1.6} />
                         Resend Invite
+                      </DropdownMenuItem>
+                    ) : null}
+                    {onUnlockSignIn && administrator.isActive ? (
+                      <DropdownMenuItem className={MENU_ITEM_CLASS} onClick={() => onUnlockSignIn(administrator)}>
+                        <KeyRound className="h-4 w-4 shrink-0" aria-hidden />
+                        Unlock sign-in
                       </DropdownMenuItem>
                     ) : null}
                     {canSendPasswordReset && onSendPasswordReset ? (
