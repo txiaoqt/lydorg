@@ -9,6 +9,7 @@ import BrandLockup from "@/components/BrandLockup";
 import AuthImageSlideshow from "@/components/auth/AuthImageSlideshow";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
+import { savedLockedUsername, useAdminLockTimer } from "@/hooks/use-admin-lock-timer";
 import { IS_ADMIN_SURFACE, IS_COMBINED_SURFACE, IS_USER_SURFACE } from "@/lib/deployment-surface";
 import { supabase } from "@/lib/supabase";
 import {
@@ -46,7 +47,7 @@ const SignIn = ({ forcedMode }: SignInProps) => {
   }, [forcedMode, locationState?.prefilledMode]);
 
   const [mode, setMode] = useState<"user" | "admin">(inferredMode);
-  const [username, setUsername] = useState(() => locationState?.prefilledUsername || "");
+  const [username, setUsername] = useState(() => locationState?.prefilledUsername || savedLockedUsername() || "");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -63,6 +64,7 @@ const SignIn = ({ forcedMode }: SignInProps) => {
   const roleSelectionEnabled = !pwaFlow && !forcedMode && !IS_ADMIN_SURFACE && !IS_USER_SURFACE;
 
   const isAdminMode = mode === "admin";
+  const { countdown, start } = useAdminLockTimer(isAdminMode, username);
 
   useEffect(() => {
     setMode(inferredMode);
@@ -109,7 +111,7 @@ const SignIn = ({ forcedMode }: SignInProps) => {
   }, [isAuthenticated, isInitialized, isPasswordRecoverySession, navigate, pwaFlow, role]);
 
   const canSubmit = isAdminMode
-    ? Boolean(username.trim() && password) && !isLoading && !isGoogleLoading
+    ? Boolean(username.trim() && password) && !isLoading && !isGoogleLoading && !countdown
     : Boolean(useSupabaseAuth && isInitialized && email.trim() && password) && !isLoading && !isGoogleLoading;
 
   const handleGoogleSignIn = async () => {
@@ -145,7 +147,7 @@ const SignIn = ({ forcedMode }: SignInProps) => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (isGoogleLoading) return;
+    if (isGoogleLoading || isLoading || countdown) return;
     setInlineError("");
     setIsLoading(true);
 
@@ -155,6 +157,10 @@ const SignIn = ({ forcedMode }: SignInProps) => {
 
     setIsLoading(false);
 
+    if (isAdminMode && result.lock) {
+      start(result.lock);
+      return;
+    }
     if (result.error) {
       if (/email not confirmed|unconfirmed/i.test(result.error)) {
         setInlineError(
@@ -327,7 +333,13 @@ const SignIn = ({ forcedMode }: SignInProps) => {
                 </Button>
 
                 {/* Inline error */}
-                {!inlineError && !isLoading && (
+                {countdown && (
+                  <div className="rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">
+                    <p className="font-semibold">Sign-in temporarily locked</p>
+                    <p>Try again in <strong role="timer" className="tabular-nums">{countdown}</strong> or contact a Super Admin to unlock your account.</p>
+                  </div>
+                )}
+                {!countdown && !inlineError && !isLoading && (
                   <p className="text-sm text-muted-foreground">5 failed attempts in 15 minutes lock sign-in for 15 minutes.</p>
                 )}
                 {inlineError && (

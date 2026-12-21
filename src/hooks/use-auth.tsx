@@ -20,6 +20,7 @@ import { getAdminPermissionContextInSupabase } from "@/lib/lydo-connect-supabase
 import { getAuthCallbackUrl } from "@/lib/auth-redirect";
 import { IS_LOCAL_ADMIN_DEMO_ALLOWED, IS_USER_SURFACE } from "@/lib/deployment-surface";
 import { adminSignInError } from "@/lib/admin-sign-in-feedback";
+import type { AdminLock } from "@/hooks/use-admin-lock-timer";
 import { supabase, supabaseAuthStorageKey } from "@/lib/supabase";
 import { normalizeUrn } from "@/lib/urn-registration";
 import { clearSupabaseAuthStorage, isInvalidRefreshTokenError } from "@/lib/auth-session-recovery";
@@ -83,7 +84,7 @@ type AuthContextValue = {
   isPasswordRecoverySession: boolean;
   role: UserRole;
   user: AuthUser | null;
-  signIn: (params: SignInParams) => Promise<{ error?: string }>;
+  signIn: (params: SignInParams) => Promise<{ error?: string; lock?: AdminLock }>;
   signUp: (params: SignUpParams) => Promise<{
     error?: string;
     flow?: "registration_otp" | "existing_magic_link";
@@ -695,7 +696,10 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       if (!adminAccount?.session_token || !adminAccount.admin_id) {
         const demoResult = await signInWithLocalDemoAccount();
         if (demoResult) return demoResult;
-        return { error: adminSignInError(data) };
+        const lock = data?.remaining === 0 && data.timer_id && data.retry_seconds > 0
+          ? { timerId: data.timer_id, seconds: data.retry_seconds }
+          : undefined;
+        return { error: adminSignInError(data), lock };
       }
 
       const adminUser: SeededAdminUser = {

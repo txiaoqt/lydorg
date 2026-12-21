@@ -41,8 +41,10 @@ vi.mock("@/hooks/use-toast", () => ({
 
 // Mock supabase
 const mockSignInWithOAuth = vi.fn().mockResolvedValue({ error: null });
+const mockTimer = vi.fn();
 vi.mock("@/lib/supabase", () => ({
   supabase: {
+    rpc: (...args: unknown[]) => mockTimer(...args),
     auth: {
       signInWithOAuth: (...args: unknown[]) => mockSignInWithOAuth(...args),
     },
@@ -298,6 +300,50 @@ describe("SignIn Component", () => {
   });
 
   describe("Admin Sign In (Existing Classic UI Preserved)", () => {
+    afterEach(() => {
+      vi.useRealTimers();
+      sessionStorage.removeItem("admin-sign-in-lock");
+    });
+
+    it("counts down across refresh and enables sign-in at expiry without another attempt", async () => {
+      vi.useFakeTimers();
+      mockTimer.mockResolvedValue({ data: null, error: "offline" });
+      mockSignIn.mockResolvedValueOnce({ lock: { timerId: "receipt", seconds: 900 } });
+      const page = <MemoryRouter><SignIn forcedMode="admin" /></MemoryRouter>;
+      const first = render(page);
+      const button = () => screen.getByRole("button", { name: /^Sign In$/i });
+      const fillPassword = () => fireEvent.change(screen.getByLabelText(/^Password$/i), { target: { value: "test-only" } });
+      fireEvent.change(screen.getByLabelText(/Admin Username/i), { target: { value: "example" } });
+      fillPassword();
+      await act(async () => { fireEvent.click(button()); });
+      expect(button()).toBeDisabled();
+      expect(screen.getByRole("timer")).toHaveTextContent("15:00");
+      act(() => vi.advanceTimersByTime(1000));
+      expect(screen.getByRole("timer")).toHaveTextContent("14:59");
+      first.unmount();
+      render(page);
+      expect(screen.getByRole("timer")).toHaveTextContent("14:59");
+      expect(screen.getByLabelText(/^Password$/i)).toHaveValue("");
+      fillPassword();
+      fireEvent.submit(button().closest("form")!);
+      expect(mockSignIn).toHaveBeenCalledTimes(1);
+      act(() => vi.advanceTimersByTime(899000));
+      expect(screen.queryByRole("timer")).toBeNull();
+      expect(button()).toBeEnabled();
+    });
+
+    it("clears a lock after a Super Admin unlock without submitting credentials", async () => {
+      vi.useFakeTimers();
+      sessionStorage.setItem("admin-sign-in-lock", JSON.stringify({ identifier: "example", timerId: "receipt", until: Date.now() + 90000 }));
+      mockTimer.mockResolvedValueOnce({ data: 65 }).mockResolvedValueOnce({ data: 0 });
+      await act(async () => { render(<MemoryRouter><SignIn forcedMode="admin" /></MemoryRouter>); });
+      expect(screen.getByRole("timer")).toHaveTextContent("01:05");
+      await act(async () => { vi.advanceTimersByTime(15000); });
+      expect(mockTimer).toHaveBeenCalledWith("admin_lock_seconds", { _timer_id: "receipt" });
+      expect(screen.queryByRole("timer")).toBeNull();
+      expect(mockSignIn).not.toHaveBeenCalled();
+    });
+
     it("renders existing classic Admin UI without slideshow or Google button when forcedMode='admin'", async () => {
       render(
         <MemoryRouter>
