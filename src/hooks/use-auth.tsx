@@ -19,6 +19,7 @@ import { toast } from "@/hooks/use-toast";
 import { getAdminPermissionContextInSupabase } from "@/lib/lydo-connect-supabase";
 import { getAuthCallbackUrl } from "@/lib/auth-redirect";
 import { IS_LOCAL_ADMIN_DEMO_ALLOWED, IS_USER_SURFACE } from "@/lib/deployment-surface";
+import { adminSignInError } from "@/lib/admin-sign-in-feedback";
 import { supabase, supabaseAuthStorageKey } from "@/lib/supabase";
 import { normalizeUrn } from "@/lib/urn-registration";
 import { clearSupabaseAuthStorage, isInvalidRefreshTokenError } from "@/lib/auth-session-recovery";
@@ -679,7 +680,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         return { error: "Supabase is not configured. Use the seeded demo admin credentials or set the Supabase env vars." };
       }
 
-      const { data, error } = await supabase.rpc("authenticate_admin_account", {
+      const { data, error } = await supabase.rpc("admin_sign_in_with_feedback", {
         _username: identifier,
         _password: password,
       });
@@ -690,11 +691,11 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         return { error: error.message };
       }
 
-      const adminAccount = Array.isArray(data) ? data[0] : null;
-      if (!adminAccount) {
+      const adminAccount = data?.account;
+      if (!adminAccount?.session_token || !adminAccount.admin_id) {
         const demoResult = await signInWithLocalDemoAccount();
         if (demoResult) return demoResult;
-        return { error: "Invalid admin credentials. After 5 failed attempts in 15 minutes, sign-in is locked for 15 minutes. Wait or contact a Super Admin." };
+        return { error: adminSignInError(data) };
       }
 
       const adminUser: SeededAdminUser = {

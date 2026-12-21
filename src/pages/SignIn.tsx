@@ -293,7 +293,6 @@ const SignIn = ({ forcedMode }: SignInProps) => {
                     value={password}
                     onChange={(e) => {
                       setPassword(e.target.value);
-                      setInlineError("");
                     }}
                     className="pr-10"
                     autoComplete="current-password"
@@ -328,8 +327,11 @@ const SignIn = ({ forcedMode }: SignInProps) => {
                 </Button>
 
                 {/* Inline error */}
+                {!inlineError && !isLoading && (
+                  <p className="text-sm text-muted-foreground">5 failed attempts in 15 minutes lock sign-in for 15 minutes.</p>
+                )}
                 {inlineError && (
-                  <div className="rounded-lg border border-destructive/30 bg-destructive/8 px-3 py-2 text-sm text-destructive space-y-1">
+                  <div role="alert" className="rounded-lg border border-destructive/30 bg-destructive/8 px-3 py-2 text-sm text-destructive space-y-1">
                     <p>{inlineError}</p>
                   </div>
                 )}
